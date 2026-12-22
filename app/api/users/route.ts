@@ -7,6 +7,7 @@
 // can remove or delete the other superadmin, and nobody can remove the owner.
 // Each superadmin changes only its own password and email. The developer's account is not a clinic user and never
 // appears here.
+import { appLink } from "@/lib/server/app-url";
 import { NextResponse } from "next/server";
 import * as repo from "@/lib/server/clinic-repo";
 import { getSession } from "@/lib/auth/session";
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
           result.user.email,
           repo.SETUP_TTL_MS,
         );
-        const origin = process.env.APP_URL ?? new URL(req.url).origin;
+        const origin = appLink("/", req.url).origin;
         await sendCredentialsEmail({
           to: result.user.email,
           name: result.user.name,

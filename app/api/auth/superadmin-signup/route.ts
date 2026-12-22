@@ -1,6 +1,7 @@
 // POST /api/auth/superadmin-signup
 //   { email }                 → emails the sign-up link, if that email is approved
 //   { token, name, password } → from the link: sets them and switches the account on
+import { appLink } from "@/lib/server/app-url";
 import { NextResponse } from "next/server";
 import { finishSuperAdminSignup, startSuperAdminSignup } from "@/lib/server/accounts";
 import { mailConfigured, sendSuperAdminSignupEmail } from "@/lib/server/mail";
@@ -33,10 +34,7 @@ export async function POST(req: Request) {
     }
     const r = await startSuperAdminSignup(String(body.email ?? ""));
     if (r) {
-      const link = new URL(
-        `/superadmin-signup?token=${r.token}`,
-        process.env.APP_URL ?? new URL(req.url).origin,
-      ).toString();
+      const link = appLink(`/superadmin-signup?token=${r.token}`, req.url).toString();
       // Logged, not reported: an error here would reveal that the email is approved.
       await sendSuperAdminSignupEmail({ to: r.to, link }).catch((err) =>
         console.error("superadmin sign-up email failed", err),

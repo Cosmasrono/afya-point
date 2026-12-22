@@ -1,6 +1,7 @@
 // POST /api/auth/developer-signup { name, email, password }
 // The developer signs up; the account stays off until the emailed link is
 // opened. Only the developer email may sign up, and only once.
+import { appLink } from "@/lib/server/app-url";
 import { NextResponse } from "next/server";
 import { startDeveloperSignup } from "@/lib/server/accounts";
 import { mailConfigured, sendDeveloperConfirmEmail } from "@/lib/server/mail";
@@ -24,10 +25,7 @@ export async function POST(req: Request) {
     });
     if ("error" in r) return NextResponse.json({ error: r.error }, { status: r.status });
 
-    const link = new URL(
-      `/api/auth/developer-confirm?token=${r.token}`,
-      process.env.APP_URL ?? new URL(req.url).origin,
-    ).toString();
+    const link = appLink(`/api/auth/developer-confirm?token=${r.token}`, req.url).toString();
     await sendDeveloperConfirmEmail({ to: r.to, name: r.name, link });
     return NextResponse.json({ ok: true, sentTo: r.to });
   } catch (err) {

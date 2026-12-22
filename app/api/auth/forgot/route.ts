@@ -2,6 +2,7 @@
 //
 // Always answers { ok: true } — whether or not the email matched an account —
 // so the endpoint can't be used to discover which emails are registered.
+import { appLink } from "@/lib/server/app-url";
 import { NextResponse } from "next/server";
 import { createPasswordReset } from "@/lib/server/clinic-repo";
 import { mailConfigured, sendPasswordResetEmail } from "@/lib/server/mail";
@@ -21,10 +22,7 @@ export async function POST(req: Request) {
 
     const reset = await createPasswordReset(String(email ?? ""));
     if (reset) {
-      const link = new URL(
-        `/reset-password?token=${reset.token}`,
-        process.env.APP_URL ?? new URL(req.url).origin,
-      ).toString();
+      const link = appLink(`/reset-password?token=${reset.token}`, req.url).toString();
       await sendPasswordResetEmail({ to: reset.to, name: reset.name, link });
     }
 

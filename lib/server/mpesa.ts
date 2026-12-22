@@ -1,3 +1,5 @@
+import { mpesaCallbackUrl } from "@/lib/server/app-url";
+
 const PAYHERO_BASE = "https://backend.payhero.co.ke";
 
 /** Which PayHero account a push is paid into. "clinic" is the clinic's own
@@ -36,10 +38,6 @@ function channelId(account: PayHeroAccount = "clinic"): number | null {
     (account === "subscription" && env("SUBSCRIPTION_PAYHERO_CHANNEL_ID")) || env("PAYHERO_CHANNEL_ID");
   const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? Math.round(value) : null;
-}
-
-function callbackUrl(): string | undefined {
-  return process.env.PAYHERO_CALLBACK_URL?.trim() || undefined;
 }
 
 export function mpesaConfigured(account: PayHeroAccount = "clinic"): boolean {
@@ -107,7 +105,7 @@ export async function stkPush(input: {
       provider: "m-pesa",
       external_reference: externalReference,
       customer_name: input.accountReference || "Afya Point Medical Centre",
-      callback_url: callbackUrl(),
+      callback_url: mpesaCallbackUrl(),
     }),
     cache: "no-store",
   });
