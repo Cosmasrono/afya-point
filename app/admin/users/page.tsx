@@ -166,6 +166,15 @@ export default function UsersPage() {
   const canManage = (u: StaffUser) =>
     u.superAdmin ? u.id === me?.id : u.role !== "admin" || isSuper;
 
+  /** Why this viewer can't delete this account, or null if they can. The
+   *  server applies the same rules (deleteUser in lib/server/clinic-repo.ts). */
+  const whyNotDelete = (u: StaffUser): string | null => {
+    if (!isSuper) return "Only a superadmin can delete accounts.";
+    if (u.id === ownerId) return "The owner can't be deleted.";
+    if (u.superAdmin && !me?.owner) return "Only the owner can delete a superadmin.";
+    return null;
+  };
+
   return (
     <div>
       <PageHeader
@@ -316,15 +325,17 @@ export default function UsersPage() {
                               {u.active ? "Disable" : "Enable"}
                             </Button>
                           )}
-                          {isSuper && u.id !== ownerId && (!u.superAdmin || me?.owner) && (
+                          <span title={whyNotDelete(u) ?? undefined}>
                             <Button
                               size="sm"
-                              variant="ghost"
+                              variant="danger"
+                              disabled={whyNotDelete(u) !== null}
+                              aria-label={`Delete ${u.name}`}
                               onClick={() => setUserToDelete(u)}
                             >
                               Delete
                             </Button>
-                          )}
+                          </span>
                         </div>
                       </td>
                     </tr>
