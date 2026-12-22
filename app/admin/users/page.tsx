@@ -174,7 +174,7 @@ export default function UsersPage() {
           isSuper
             ? me?.owner
               ? "You are the owner: you create staff and admins, delete accounts, and can make one other admin a superadmin."
-              : "You are a superadmin: you create staff and admins, and can delete accounts."
+              : "You are a superadmin: you create staff and admins, and can delete any account except the owner's."
             : "Create staff accounts and assign roles. Superadmins manage admins and delete accounts."
         }
       />
@@ -316,7 +316,7 @@ export default function UsersPage() {
                               {u.active ? "Disable" : "Enable"}
                             </Button>
                           )}
-                          {isSuper && !u.superAdmin && (
+                          {isSuper && u.id !== ownerId && (!u.superAdmin || me?.owner) && (
                             <Button
                               size="sm"
                               variant="ghost"

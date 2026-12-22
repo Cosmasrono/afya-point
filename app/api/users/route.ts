@@ -3,9 +3,9 @@
 //
 // The clinic has one or two superadmins (lib/server/accounts.ts): the owner,
 // and one more admin the owner may choose. Admins manage the clinic staff;
-// only superadmins create or manage admins and delete accounts; nobody can
-// disable, demote or delete a superadmin, and each changes only its own
-// password and email. The developer's account is not a clinic user and never
+// only superadmins create or manage admins and delete accounts; only the owner
+// can remove or delete the other superadmin, and nobody can remove the owner.
+// Each superadmin changes only its own password and email. The developer's account is not a clinic user and never
 // appears here.
 import { NextResponse } from "next/server";
 import * as repo from "@/lib/server/clinic-repo";
@@ -135,7 +135,7 @@ export async function DELETE(req: Request) {
   const { id } = (await req.json()) as { id?: string };
   if (!id) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
-  const result = await repo.deleteUser(id);
+  const result = await repo.deleteUser(id, session.id);
   if ("error" in result) {
     return NextResponse.json(result, { status: 400 });
   }

@@ -8,13 +8,13 @@
 // up again (a forgotten password goes through "Forgot password?"). Clinic
 // admins never see, create, edit or delete it.
 //
-// SUPERADMINS. At most two per clinic. The first is the OWNER: the admin
-// created at first-time setup (or, on a system set up before superadmins
-// existed, its oldest admin). The owner may make one other admin, e.g. a
-// general manager, the second superadmin, and may take that back. Superadmins
-// delete users and create or manage admins; nobody can disable, demote or
-// delete one, and each changes only its own password and email. The owner
-// can't lose the status: only the owner can grant or remove it, for others.
+// SUPERADMINS. At most two per clinic, one of them the OWNER (User.owner): by
+// default the admin created at first-time setup (or, on a system set up before
+// superadmins existed, its oldest admin). The owner may make one other admin,
+// e.g. a general manager, the second superadmin, and may take that back.
+// Superadmins create or manage admins and delete users. The owner may delete
+// the second superadmin too; nobody can disable, demote or delete the owner.
+// Each superadmin changes only its own password and email.
 //
 // A superadmin whose account is switched off is an APPROVED EMAIL waiting for
 // its person to sign up on /superadmin-signup (a superadmin can't be disabled,
@@ -41,23 +41,26 @@ function hashToken(token: string): string {
 
 export const MAX_SUPERADMINS = 2;
 
-/** The owner's user id: the longest-standing superadmin. Systems set up before
- *  superadmins existed get their oldest admin promoted the first time this is
- *  asked. */
+/** The owner's user id. Systems from before owners were recorded get their
+ *  oldest superadmin (or, failing that, oldest admin) recorded as the owner the
+ *  first time this is asked. */
 export async function ownerId(): Promise<string | null> {
+  const owner = await prisma.user.findFirst({ where: { owner: true, superAdmin: true }, select: { id: true } });
+  if (owner) return owner.id;
   const current = await prisma.user.findFirst({
     where: { superAdmin: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true },
   });
-  if (current) return current.id;
-  const oldest = await prisma.user.findFirst({
-    where: { role: "admin" },
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-  });
+  const oldest =
+    current ??
+    (await prisma.user.findFirst({
+      where: { role: "admin" },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    }));
   if (!oldest) return null;
-  await prisma.user.update({ where: { id: oldest.id }, data: { superAdmin: true } });
+  await prisma.user.update({ where: { id: oldest.id }, data: { superAdmin: true, owner: true } });
   return oldest.id;
 }
 
@@ -85,11 +88,6 @@ export async function setSuperAdmin(
   if (target.superAdmin) return { ok: true };
   if (target.role !== "admin") return { error: "Make this person an administrator first." };
   if (!target.active) return { error: "Enable this account first." };
-  // The owner is the oldest superadmin, so someone older can't become one too.
-  const ownerUser = await prisma.user.findUnique({ where: { id: owner }, select: { createdAt: true } });
-  if (ownerUser && target.createdAt < ownerUser.createdAt) {
-    return { error: "This account is older than the owner's, so it can't be made a superadmin." };
-  }
   if ((await prisma.user.count({ where: { superAdmin: true } })) >= MAX_SUPERADMINS) {
     return { error: `There can be at most ${MAX_SUPERADMINS} superadmins. Remove the other one first.` };
   }

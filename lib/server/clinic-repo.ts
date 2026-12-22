@@ -979,6 +979,7 @@ export async function bootstrapAdmin(input: {
       name: input.name.trim(),
       role: "admin",
       superAdmin: true,
+      owner: true,
       passwordHash: await hashPassword(input.password),
       active: true,
     },
@@ -1089,12 +1090,17 @@ export async function getUserById(id: ID): Promise<StaffUser | null> {
   return user && user.role !== "developer" ? mapUser(user) : null;
 }
 
+/** Delete a clinic account. `actorId` is the superadmin doing it: nobody
+ *  deletes the owner, and only the owner deletes the other superadmin. */
 export async function deleteUser(
   id: ID,
+  actorId: ID,
 ): Promise<{ error: string } | { ok: true }> {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user || user.role === "developer") return { error: "User not found." };
-  if (user.superAdmin) return { error: "A superadmin can't be deleted." };
+  const owner = await ownerId();
+  if (user.id === owner) return { error: "The owner can't be deleted." };
+  if (user.superAdmin && actorId !== owner) return { error: "Only the owner can delete the other superadmin." };
   await prisma.user.delete({ where: { id } });
   return { ok: true };
 }

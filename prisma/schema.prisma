@@ -133,6 +133,9 @@ model User {
   // more admin the owner chose. They delete users and manage admins, and
   // nobody can disable, demote or delete them; see lib/server/accounts.ts.
   superAdmin   Boolean?
+  // The one superadmin who owns the clinic: chooses the other superadmin and
+  // may delete anyone else; nobody can delete or demote the owner.
+  owner        Boolean?
   active       Boolean  @default(true)
   // The branch this person works at. Null = every branch (admins only; other
   // staff without one are treated as working at the main branch).
