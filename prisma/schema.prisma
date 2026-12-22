@@ -129,9 +129,9 @@ model User {
   passwordHash String
   pinHash      String?
   role         String // admin | receptionist | nurse | doctor | lab | radiology | pharmacist | developer
-  // The clinic's one superadmin (an admin who set the system up): it alone
-  // deletes users and manages other admins, and nobody can disable, demote
-  // or delete it. Exactly one user has this; see lib/server/accounts.ts.
+  // A superadmin: the owner (the admin who set the system up) and at most one
+  // more admin the owner chose. They delete users and manage admins, and
+  // nobody can disable, demote or delete them; see lib/server/accounts.ts.
   superAdmin   Boolean?
   active       Boolean  @default(true)
   // The branch this person works at. Null = every branch (admins only; other

@@ -18,6 +18,8 @@ export async function proxy(req: NextRequest) {
     pathname === "/reset-password" ||
     // The developer's one-time sign-up (confirmed by an emailed link).
     pathname === "/developer-signup" ||
+    // An approved superadmin claims their account (by an emailed link).
+    pathname === "/superadmin-signup" ||
     pathname.startsWith("/api/auth") ||
     pathname === "/api/mpesa/callback" ||
     // Amani's reminder-call results: checked by their signature in the route itself.

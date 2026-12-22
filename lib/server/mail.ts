@@ -71,6 +71,50 @@ export async function sendPasswordResetEmail(opts: {
   });
 }
 
+/** An approved superadmin asked to sign up: the link where they choose their
+ *  name and password. */
+export async function sendSuperAdminSignupEmail(opts: { to: string; link: string }): Promise<void> {
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+    process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
+  }>`;
+  await transporter().sendMail({
+    from,
+    to: opts.to,
+    subject: "Finish your superadmin sign-up",
+    text: [
+      "Hello,",
+      "",
+      "You have been approved as a superadmin of the clinic system.",
+      "Open the link below to choose your name and password. It expires in 24 hours.",
+      "",
+      opts.link,
+      "",
+      "If you didn't ask for this, ignore this email. Don't forward it: the link gives access to the account.",
+    ].join("\n"),
+    html: `
+      <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:480px;margin:0 auto;padding:24px">
+        <h2 style="color:#134e4a;margin:0 0 12px">Finish your superadmin sign-up</h2>
+        <p style="color:#3f3f46;line-height:1.6">
+          You have been approved as a superadmin of the clinic system. Click below to choose your name and
+          password. The link expires in <strong>24 hours</strong>.
+        </p>
+        <p style="margin:24px 0">
+          <a href="${opts.link}"
+             style="background:#0d9488;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;display:inline-block;font-weight:600">
+            Choose my password
+          </a>
+        </p>
+        <p style="color:#71717a;font-size:13px;line-height:1.6">
+          If the button doesn't work, copy this link into your browser:<br/>
+          <a href="${opts.link}" style="color:#0d9488;word-break:break-all">${opts.link}</a>
+        </p>
+        <p style="color:#71717a;font-size:13px">
+          If you didn't ask for this, ignore this email. Don't forward it: the link gives access to the account.
+        </p>
+      </div>`,
+  });
+}
+
 /** The developer confirms their sign-up: the account only works once this
  *  link is opened, which proves they own the developer email. */
 export async function sendDeveloperConfirmEmail(opts: {

@@ -40,8 +40,10 @@ type UsersApiResponse = {
   warning?: string;
 };
 
-/** Who is looking: the superadmin manages admins and deletes accounts. */
-type Me = { id: string; superAdmin: boolean };
+/** Who is looking: superadmins manage admins and delete accounts; the owner
+ *  (the first superadmin) also chooses the second one. */
+type Me = { id: string; superAdmin: boolean; owner: boolean };
+const MAX_SUPERADMINS = 2; // enforced by the server (lib/server/accounts.ts)
 
 export default function UsersPage() {
   const { branches } = useClinic();
@@ -49,6 +51,7 @@ export default function UsersPage() {
   const branchName = (id: string | null) => branches.find((b) => b.id === id)?.name;
   const [users, setUsers] = useState<StaffUser[]>([]);
   const [me, setMe] = useState<Me | null>(null);
+  const [ownerId, setOwnerId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,9 +63,10 @@ export default function UsersPage() {
     (async () => {
       const res = await fetch("/api/users");
       if (alive && res.ok) {
-        const body = (await res.json()) as { users: StaffUser[]; me?: Me };
+        const body = (await res.json()) as { users: StaffUser[]; me?: Me; ownerId?: string | null };
         setUsers(body.users);
         setMe(body.me ?? null);
+        setOwnerId(body.ownerId ?? null);
       }
       if (alive) setLoading(false);
     })();
@@ -128,6 +132,13 @@ export default function UsersPage() {
     if (email !== null) patch(u.id, { email });
   };
 
+  const toggleSuperAdmin = (u: StaffUser) => {
+    const question = u.superAdmin
+      ? `Remove superadmin from ${u.name}? They stay an administrator, but can no longer manage admins or delete accounts.`
+      : `Make ${u.name} the second superadmin? They will be able to create and manage admins and delete accounts. You can take this back at any time.`;
+    if (confirm(question)) void patch(u.id, { superAdmin: !u.superAdmin });
+  };
+
   const removeUser = async (u: StaffUser) => {
     setDeleting(true);
     const res = await fetch("/api/users", {
@@ -148,7 +159,8 @@ export default function UsersPage() {
   };
 
   const isSuper = me?.superAdmin === true;
-  // Roles this viewer may hand out: only the superadmin makes admins.
+  const superAdminSlotFree = users.filter((u) => u.superAdmin).length < MAX_SUPERADMINS;
+  // Roles this viewer may hand out: only superadmins make admins.
   const assignable = ROLES.filter((r) => r !== "admin" || isSuper);
   /** May this viewer change this account at all? */
   const canManage = (u: StaffUser) =>
@@ -160,8 +172,10 @@ export default function UsersPage() {
         title="Users"
         subtitle={
           isSuper
-            ? "You are the superadmin: you create staff and admins, and only you can delete accounts."
-            : "Create staff accounts and assign roles. The superadmin manages admins and deletes accounts."
+            ? me?.owner
+              ? "You are the owner: you create staff and admins, delete accounts, and can make one other admin a superadmin."
+              : "You are a superadmin: you create staff and admins, and can delete accounts."
+            : "Create staff accounts and assign roles. Superadmins manage admins and delete accounts."
         }
       />
 
@@ -198,7 +212,7 @@ export default function UsersPage() {
                         {u.name}
                         {u.superAdmin && (
                           <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-800">
-                            Superadmin
+                            {u.id === ownerId ? "Owner · Superadmin" : "Superadmin"}
                           </span>
                         )}
                       </td>
@@ -224,7 +238,7 @@ export default function UsersPage() {
                           className={`${inputClass} h-8`}
                           value={u.role}
                           disabled={u.superAdmin || !canManage(u)}
-                          title={u.superAdmin ? "The superadmin is always an admin" : undefined}
+                          title={u.superAdmin ? "A superadmin is always an admin" : undefined}
                           onChange={(e) =>
                             patch(u.id, { role: e.target.value as Role })
                           }
@@ -269,14 +283,21 @@ export default function UsersPage() {
                           className={
                             u.active
                               ? "text-green-700"
-                              : "text-zinc-400 line-through"
+                              : u.superAdmin
+                                ? "text-amber-700"
+                                : "text-zinc-400 line-through"
                           }
                         >
-                          {u.active ? "Active" : "Disabled"}
+                          {u.active ? "Active" : u.superAdmin ? "Waiting for sign-up" : "Disabled"}
                         </span>
                       </td>
                       <td className="px-4 py-2 text-right">
                         <div className="flex justify-end gap-1">
+                          {me?.owner && u.id !== ownerId && (u.superAdmin || (u.role === "admin" && u.active && superAdminSlotFree)) && (
+                            <Button size="sm" variant="ghost" onClick={() => toggleSuperAdmin(u)}>
+                              {u.superAdmin ? "Remove superadmin" : "Make superadmin"}
+                            </Button>
+                          )}
                           {canManage(u) && (
                             <Button
                               size="sm"

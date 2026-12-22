@@ -11,6 +11,7 @@ type Mode = "loading" | "login" | "setup";
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("loading");
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [signupOpen, setSignupOpen] = useState(false);
 
   // On first ever run (no accounts yet), show the admin setup form instead.
   useEffect(() => {
@@ -18,9 +19,10 @@ export default function LoginPage() {
     (async () => {
       try {
         const res = await fetch("/api/auth/bootstrap");
-        const { needsSetup } = await res.json();
+        const { needsSetup, superAdminSignup } = await res.json();
         if (!alive) return;
         setNeedsSetup(needsSetup === true);
+        setSignupOpen(superAdminSignup === true);
         // The developer can exist before the clinic's first admin does, and
         // comes here from the confirmation link to sign in, not to set up.
         setMode(needsSetup && !developerNotice() ? "setup" : "login");
@@ -48,7 +50,7 @@ export default function LoginPage() {
       )}
       {mode === "login" && (
         <>
-          <LoginForm />
+          <LoginForm signupOpen={signupOpen} />
           {needsSetup && (
             <SwitchLink onClick={() => setMode("setup")}>New clinic? Create the first admin</SwitchLink>
           )}
@@ -80,7 +82,8 @@ function developerNotice(): { ok: boolean; text: string } | null {
   return null;
 }
 
-function LoginForm() {
+/** `signupOpen`: an approved superadmin hasn't signed up yet. */
+function LoginForm({ signupOpen }: { signupOpen: boolean }) {
   const [notice] = useState(developerNotice);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -169,6 +172,19 @@ function LoginForm() {
           {busy && <Spinner />}
           {busy ? "Signing in…" : "Sign in"}
         </Button>
+        {signupOpen ? (
+          <a href="/superadmin-signup" className="self-center text-xs font-medium text-teal-700 hover:underline">
+            Approved as a superadmin? Sign up
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            title="Every approved superadmin has signed up"
+            className="cursor-not-allowed self-center text-xs text-zinc-300"
+          >
+            Approved as a superadmin? Sign up
+          </span>
+        )}
         <a href="/developer-signup" className="self-center text-xs text-zinc-400 hover:text-teal-700 hover:underline">
           System provider? Developer sign-up
         </a>

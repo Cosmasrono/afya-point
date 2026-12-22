@@ -1,4 +1,4 @@
-// Who may hold the two special accounts, and the rules that keep each one single.
+// Who may hold the special accounts, and the rules that limit how many there are.
 //
 // THE DEVELOPER (software provider). One per system, stored as a user with role
 // "developer" and the developer email (lib/auth/developer-identity.ts, default
@@ -8,10 +8,19 @@
 // up again (a forgotten password goes through "Forgot password?"). Clinic
 // admins never see, create, edit or delete it.
 //
-// THE SUPERADMIN. One per clinic: the admin created at first-time setup (or,
-// on a system set up before superadmins existed, its oldest admin). It alone
-// deletes users and creates or manages other admins; nobody can disable,
-// demote or delete it, and only it changes its own password and email.
+// SUPERADMINS. At most two per clinic. The first is the OWNER: the admin
+// created at first-time setup (or, on a system set up before superadmins
+// existed, its oldest admin). The owner may make one other admin, e.g. a
+// general manager, the second superadmin, and may take that back. Superadmins
+// delete users and create or manage admins; nobody can disable, demote or
+// delete one, and each changes only its own password and email. The owner
+// can't lose the status: only the owner can grant or remove it, for others.
+//
+// A superadmin whose account is switched off is an APPROVED EMAIL waiting for
+// its person to sign up on /superadmin-signup (a superadmin can't be disabled,
+// so nothing else looks like this). They enter the email, open the link sent
+// to it, and only then choose their name and password, which switches the
+// account on. So nobody but the owner of the inbox can claim it.
 
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -21,6 +30,8 @@ import { DEVELOPER_ID, developerEmail } from "@/lib/auth/developer-identity";
 
 const CONFIRM_TTL_MS = 24 * 60 * 60 * 1000; // confirmation links live a day
 const MIN_DEVELOPER_PASSWORD = 10;
+export const MIN_SUPERADMIN_PASSWORD = 8;
+const RESEND_AFTER_MS = 60_000; // at most one sign-up email a minute
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -28,10 +39,17 @@ function hashToken(token: string): string {
 
 // --- superadmin ----------------------------------------------------------------
 
-/** The superadmin's user id. Systems set up before superadmins existed get
- *  their oldest admin promoted the first time this is asked. */
-export async function superAdminId(): Promise<string | null> {
-  const current = await prisma.user.findFirst({ where: { superAdmin: true }, select: { id: true } });
+export const MAX_SUPERADMINS = 2;
+
+/** The owner's user id: the longest-standing superadmin. Systems set up before
+ *  superadmins existed get their oldest admin promoted the first time this is
+ *  asked. */
+export async function ownerId(): Promise<string | null> {
+  const current = await prisma.user.findFirst({
+    where: { superAdmin: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+  });
   if (current) return current.id;
   const oldest = await prisma.user.findFirst({
     where: { role: "admin" },
@@ -44,7 +62,91 @@ export async function superAdminId(): Promise<string | null> {
 }
 
 export async function isSuperAdmin(userId: string): Promise<boolean> {
-  return (await superAdminId()) === userId;
+  if ((await ownerId()) === userId) return true;
+  return (await prisma.user.count({ where: { id: userId, superAdmin: true } })) === 1;
+}
+
+/** The owner makes another admin the second superadmin, or takes it back. */
+export async function setSuperAdmin(
+  actorId: string,
+  targetId: string,
+  on: boolean,
+): Promise<{ error: string } | { ok: true }> {
+  const owner = await ownerId();
+  if (!owner || actorId !== owner) return { error: "Only the owner can choose the second superadmin." };
+  if (targetId === owner) return { error: "The owner is always a superadmin." };
+
+  const target = await prisma.user.findUnique({ where: { id: targetId } });
+  if (!target || target.role === "developer") return { error: "User not found." };
+  if (!on) {
+    await prisma.user.update({ where: { id: targetId }, data: { superAdmin: false } });
+    return { ok: true };
+  }
+  if (target.superAdmin) return { ok: true };
+  if (target.role !== "admin") return { error: "Make this person an administrator first." };
+  if (!target.active) return { error: "Enable this account first." };
+  // The owner is the oldest superadmin, so someone older can't become one too.
+  const ownerUser = await prisma.user.findUnique({ where: { id: owner }, select: { createdAt: true } });
+  if (ownerUser && target.createdAt < ownerUser.createdAt) {
+    return { error: "This account is older than the owner's, so it can't be made a superadmin." };
+  }
+  if ((await prisma.user.count({ where: { superAdmin: true } })) >= MAX_SUPERADMINS) {
+    return { error: `There can be at most ${MAX_SUPERADMINS} superadmins. Remove the other one first.` };
+  }
+  await prisma.user.update({ where: { id: targetId }, data: { superAdmin: true } });
+  return { ok: true };
+}
+
+const APPROVED = { role: "admin", superAdmin: true, active: false } as const;
+
+/** Is anyone approved as a superadmin still to sign up? */
+export async function superAdminSignupOpen(): Promise<boolean> {
+  return (await prisma.user.count({ where: APPROVED })) > 0;
+}
+
+/** Step 1: an approved email asks to sign up. Returns the token for the
+ *  emailed link, or null when there is nothing to send. The caller answers
+ *  the same either way, so the page can't be used to probe for emails. */
+export async function startSuperAdminSignup(rawEmail: string): Promise<{ token: string; to: string } | null> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!email) return null;
+  const user = await prisma.user.findFirst({ where: { ...APPROVED, email } });
+  if (!user) return null;
+  const recent = await prisma.passwordReset.findFirst({
+    where: { userId: user.id, createdAt: { gt: new Date(Date.now() - RESEND_AFTER_MS) } },
+  });
+  if (recent) return null;
+
+  await prisma.passwordReset.deleteMany({ where: { userId: user.id } });
+  const token = randomBytes(32).toString("base64url");
+  await prisma.passwordReset.create({
+    data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + CONFIRM_TTL_MS) },
+  });
+  return { token, to: email };
+}
+
+/** Step 2: from the emailed link, they choose their name and password. */
+export async function finishSuperAdminSignup(input: {
+  token: string;
+  name: string;
+  password: string;
+}): Promise<{ error: string } | { ok: true }> {
+  const name = input.name.trim().slice(0, 100);
+  if (!name) return { error: "Enter your name." };
+  if (input.password.length < MIN_SUPERADMIN_PASSWORD) {
+    return { error: `Use a password of at least ${MIN_SUPERADMIN_PASSWORD} characters.` };
+  }
+  const expired = { error: "This link is invalid or has expired. Enter your email again to get a new one." };
+  const link = await prisma.passwordReset.findUnique({ where: { tokenHash: hashToken(input.token) } });
+  if (!link || link.usedAt || link.expiresAt < new Date()) return expired;
+  // Only an account still waiting to be claimed: never a way into a live one.
+  const claimed = await prisma.user.updateMany({
+    where: { id: link.userId, ...APPROVED },
+    data: { name, passwordHash: await hashPassword(input.password), active: true },
+  });
+  if (claimed.count !== 1) return expired;
+  await prisma.passwordReset.update({ where: { id: link.id }, data: { usedAt: new Date() } });
+  return { ok: true };
 }
 
 // --- developer -------------------------------------------------------------------

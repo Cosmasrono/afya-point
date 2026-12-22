@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { ROLES, type Role } from "@/lib/auth/roles";
 import { isDeveloperIdentity } from "@/lib/server/developer";
-import { CLINIC_USERS, superAdminId } from "@/lib/server/accounts";
+import { CLINIC_USERS, ownerId } from "@/lib/server/accounts";
 import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 import { mpesaConfigured } from "@/lib/server/mpesa";
 import { syncInBackground } from "@/lib/server/amani";
@@ -895,7 +895,7 @@ export interface StaffUser {
   active: boolean;
   /** Where they work; null = every branch (admins) / main (other staff). */
   branchId: ID | null;
-  /** The clinic's one superadmin. */
+  /** One of the clinic's superadmins (two at most; see lib/server/accounts.ts). */
   superAdmin: boolean;
   createdAt: string;
 }
@@ -948,8 +948,8 @@ export async function userCount(): Promise<number> {
   return prisma.user.count({ where: CLINIC_USERS });
 }
 
-/** First-run setup: create the very first admin — the clinic's one
- *  superadmin. Refuses once any clinic user exists. */
+/** First-run setup: create the very first admin — the clinic's
+ *  owner and first superadmin. Refuses once any clinic user exists. */
 export async function bootstrapAdmin(input: {
   name: string;
   username: string;
@@ -987,7 +987,7 @@ export async function bootstrapAdmin(input: {
 }
 
 export async function listUsers(): Promise<StaffUser[]> {
-  await superAdminId(); // older systems: make sure one admin is the superadmin
+  await ownerId(); // older systems: make sure one admin is the superadmin
   const users = await prisma.user.findMany({ where: CLINIC_USERS, orderBy: { createdAt: "asc" } });
   return users.map(mapUser);
 }
@@ -1094,7 +1094,7 @@ export async function deleteUser(
 ): Promise<{ error: string } | { ok: true }> {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user || user.role === "developer") return { error: "User not found." };
-  if (user.superAdmin) return { error: "The superadmin can't be deleted." };
+  if (user.superAdmin) return { error: "A superadmin can't be deleted." };
   await prisma.user.delete({ where: { id } });
   return { ok: true };
 }
