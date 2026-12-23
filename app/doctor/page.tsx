@@ -762,7 +762,7 @@ function suggestQuantity(m: MedDraft, form: string | undefined): number | null {
   const days = durationDays(m.duration);
   if (!perDay || !days) return null;
   // "2 tabs" → 2 per dose; "500mg" → 1 per dose
-  const perDose = Number(m.dosage.match(/^\s*(\d+(?:\.\d+)?)\s*(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|sachet|sachets)\b/i)?.[1] ?? 1);
+  const perDose = Number(m.dosage.match(/^\s*(\d+(?:\.\d+)?)\s*(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|sachet|sachets|suppository|suppositories|pessary|pessaries)\b/i)?.[1] ?? 1);
   return Math.ceil(perDose * perDay * days);
 }
 

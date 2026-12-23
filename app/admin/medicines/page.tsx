@@ -52,11 +52,15 @@ const FORMS = [
   "syrup",
   "suspension",
   "injection",
+  "infusion",
   "inhaler",
   "cream",
   "ointment",
+  "lotion",
   "drops",
   "sachet",
+  "suppository",
+  "pessary",
 ];
 
 const FORM_STYLES: Record<string, { bg: string; text: string; ring: string }> = {
@@ -70,6 +74,10 @@ const FORM_STYLES: Record<string, { bg: string; text: string; ring: string }> = 
   ointment: { bg: "bg-fuchsia-50", text: "text-fuchsia-800", ring: "ring-fuchsia-600/20" },
   drops: { bg: "bg-cyan-50", text: "text-cyan-800", ring: "ring-cyan-600/20" },
   sachet: { bg: "bg-emerald-50", text: "text-emerald-800", ring: "ring-emerald-600/20" },
+  infusion: { bg: "bg-blue-50", text: "text-blue-800", ring: "ring-blue-600/20" },
+  lotion: { bg: "bg-violet-50", text: "text-violet-800", ring: "ring-violet-600/20" },
+  suppository: { bg: "bg-lime-50", text: "text-lime-800", ring: "ring-lime-600/25" },
+  pessary: { bg: "bg-pink-50", text: "text-pink-800", ring: "ring-pink-600/20" },
 };
 
 const LOW_STOCK = 10;
