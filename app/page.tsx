@@ -9,8 +9,8 @@ import { LandingProductPreview } from "@/components/LandingProductPreview";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
-  title: "Afya Point Medical Centre | Clinic & Pharmacy Management Software",
-  description: "Connect patient records, consultations, prescriptions, pharmacy stock and payments. Discover Afya Point Medical Centre for your clinic, pharmacy or medical practice.",
+  title: "Mibuyuni Afyapoint Clinic | Clinic & Pharmacy Management Software",
+  description: "Connect patient records, consultations, prescriptions, pharmacy stock and payments. Discover Mibuyuni Afyapoint Clinic for your clinic, pharmacy or medical practice.",
 };
 
 const DEMO_VIDEO_ID = "ix0TQi1eZVU";
@@ -21,7 +21,7 @@ const NAV_LINKS: [string, string][] = [
   ["#how-it-works", "How it works"], ["#demo", "Demo"], ["#questions", "FAQs"],
 ];
 const WHATSAPP_URL = `https://wa.me/254757450716?text=${encodeURIComponent(
-  "Hello Afya Point Medical Centre! I’m interested in your clinic and pharmacy management software. I’d like to arrange a product demo for my practice.",
+  "Hello Mibuyuni Afyapoint Clinic! I’m interested in your clinic and pharmacy management software. I’d like to arrange a product demo for my practice.",
 )}`;
 
 const AUDIENCES = [
@@ -57,8 +57,8 @@ const FEATURES = [
   { Icon: ShieldCheck, title: "Give each role the right access", text: "Set up staff accounts and permissions for reception, doctors, pharmacy and administration." },
 ];
 const FAQS = [
-  { question: "Is Afya Point Medical Centre a clinic or a software platform?", answer: "Afya Point Medical Centre is clinic and pharmacy management software. It helps healthcare teams manage patient visits, consultations, prescriptions, inventory and payments in one workspace." },
-  { question: "Can I use it for a pharmacy?", answer: "Afya Point Medical Centre includes walk-in sales, medicine inventory, batch and expiry tracking, dispensing and receipts. Request a demo to walk through the pharmacy workflow and discuss how it fits your business." },
+  { question: "Is Mibuyuni Afyapoint Clinic a clinic or a software platform?", answer: "Mibuyuni Afyapoint Clinic is clinic and pharmacy management software. It helps healthcare teams manage patient visits, consultations, prescriptions, inventory and payments in one workspace." },
+  { question: "Can I use it for a pharmacy?", answer: "Mibuyuni Afyapoint Clinic includes walk-in sales, medicine inventory, batch and expiry tracking, dispensing and receipts. Request a demo to walk through the pharmacy workflow and discuss how it fits your business." },
   { question: "How do doctors and the rest of the team use it?", answer: "Staff sign in with individual accounts. Their assigned roles and permissions determine the tools they can access, such as reception queues, consultations, service results or pharmacy dispensing." },
   { question: "How do I get started, and what does it cost?", answer: "Contact us to arrange a product demo. Tell us about your clinic or pharmacy, your team and the workflows you need, so we can discuss setup and pricing for your practice. Existing staff can use the Sign in link." },
 ];
@@ -69,7 +69,7 @@ export default function LandingPage() {
       <a href="#main-content" className={styles.skipLink}>Skip to content</a>
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand} aria-label="Afya Point Medical Centre home"><BrandLogo /><span>Afya Point <span className={styles.brandAccent}>Medical Centre</span></span></Link>
+          <Link href="/" className={styles.brand} aria-label="Mibuyuni Afyapoint Clinic home"><BrandLogo /><span>Mibuyuni <span className={styles.brandAccent}>Afyapoint Clinic</span></span></Link>
           <nav className={styles.desktopNav} aria-label="Main navigation">
             {NAV_LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
           </nav>
@@ -154,11 +154,11 @@ export default function LandingPage() {
         <section id="demo" className={`${styles.container} ${styles.demoSection}`} aria-labelledby="demo-heading">
           <div className={styles.demoCopy}>
             <p className={styles.eyebrow}>WATCH THE WALKTHROUGH</p>
-            <h2 id="demo-heading">See Afya Point<br /><em>in action.</em></h2>
+            <h2 id="demo-heading">See Afyapoint<br /><em>in action.</em></h2>
             <p className={styles.sectionIntro}>Follow a patient visit from reception through consultation and the lab to the pharmacy, with every step connected in one record.</p>
             <a href={DEMO_VIDEO_URL} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Watch on YouTube ↗</a>
           </div>
-          <DemoVideo videoId={DEMO_VIDEO_ID} title="Afya Point Medical Centre clinic walkthrough" />
+          <DemoVideo videoId={DEMO_VIDEO_ID} title="Mibuyuni Afyapoint Clinic walkthrough" />
         </section>
 
         <section className={styles.operations} aria-labelledby="operations-heading">
@@ -169,21 +169,21 @@ export default function LandingPage() {
         </section>
 
         <section id="questions" className={`${styles.container} ${styles.faqSection}`} aria-labelledby="faq-heading">
-          <div><p className={styles.eyebrow}>A FEW THINGS YOU MIGHT BE WONDERING</p><h2 id="faq-heading">Good questions.<br /><em>Clear answers.</em></h2><p className={styles.sectionIntro}>Have something else in mind?</p><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Talk to the Afya Point Medical Centre team</a></div>
+          <div><p className={styles.eyebrow}>A FEW THINGS YOU MIGHT BE WONDERING</p><h2 id="faq-heading">Good questions.<br /><em>Clear answers.</em></h2><p className={styles.sectionIntro}>Have something else in mind?</p><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Talk to the Mibuyuni Afyapoint Clinic team</a></div>
           <div className={styles.faqList}>{FAQS.map(({ question, answer }) => <details key={question}><summary>{question}<Plus aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
         </section>
 
         <section id="contact" className={`${styles.container} ${styles.contactSection}`} aria-labelledby="contact-heading">
           <div className={styles.contactPanel}>
-            <div><p className={styles.eyebrow}>LET’S MAKE YOUR DAY WORK BETTER</p><h2 id="contact-heading">Good care starts<br />with a <em>connected team.</em></h2><p>Let’s explore what Afya Point Medical Centre could look like for your clinic or pharmacy.</p><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${styles.button} ${styles.lightButton}`}><MessageCircle aria-hidden="true" />Chat with us on WhatsApp</a></div>
+            <div><p className={styles.eyebrow}>LET’S MAKE YOUR DAY WORK BETTER</p><h2 id="contact-heading">Good care starts<br />with a <em>connected team.</em></h2><p>Let’s explore what Mibuyuni Afyapoint Clinic could look like for your clinic or pharmacy.</p><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${styles.button} ${styles.lightButton}`}><MessageCircle aria-hidden="true" />Chat with us on WhatsApp</a></div>
             <div className={styles.contactDetails}><span className={styles.contactIcon}><HeartHandshake aria-hidden="true" /></span><h3>A conversation about<br />your practice.</h3><p>Tell us how your team works. We’ll walk you through the platform and discuss setup and pricing.</p><a href="tel:+254757450716"><Phone aria-hidden="true" />0757 450 716</a><a href="mailto:ccosmas001@gmail.com"><Mail aria-hidden="true" />ccosmas001@gmail.com</a></div>
           </div>
         </section>
       </main>
 
       <footer className={`${styles.container} ${styles.footer}`}>
-        <div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo /><span>Care<span className={styles.brandAccent}>Pharm</span></span></Link><p>More connected. More time for care.</p><Link href="/login">Staff sign in</Link></div>
-        <div className={styles.footerBottom}><p>© {new Date().getFullYear()} Afya Point Medical Centre. All rights reserved.</p><p>Built by <a href="https://nebtech.online" target="_blank" rel="noopener noreferrer">Nebtech</a></p></div>
+        <div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo /><span>Mibuyuni <span className={styles.brandAccent}>Afyapoint Clinic</span></span></Link><p>More connected. More time for care.</p><Link href="/login">Staff sign in</Link></div>
+        <div className={styles.footerBottom}><p>© {new Date().getFullYear()} Mibuyuni Afyapoint Clinic. All rights reserved.</p><p>Built by <a href="https://nebtech.online" target="_blank" rel="noopener noreferrer">Nebtech</a></p></div>
       </footer>
     </div>
   );

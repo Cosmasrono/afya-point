@@ -70,7 +70,7 @@ export function BillingDocument({
           <div className="flex items-center gap-3">
             <BrandLogo size="lg" />
             <div>
-              <p className="font-display text-lg font-semibold text-zinc-950">Afya Point Medical Centre</p>
+              <p className="font-display text-lg font-semibold text-zinc-950">Mibuyuni Afyapoint Clinic</p>
               <p className="text-xs text-zinc-500">Clinic management system</p>
             </div>
           </div>

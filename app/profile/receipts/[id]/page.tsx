@@ -58,7 +58,7 @@ export default function SubscriptionReceiptPage() {
           label="Date paid"
           value={new Date(receipt.paidAt).toLocaleString("en-KE", { dateStyle: "long", timeStyle: "short" })}
         />
-        <DocItem label="Received from" value="Afya Point Medical Centre" />
+        <DocItem label="Received from" value="Mibuyuni Afyapoint Clinic" />
         <DocItem label="Paid by" value={receipt.paidBy ?? (receipt.method === "manual" ? "Recorded by system provider" : "—")} />
         <DocItem label="Issued by" value={receipt.provider ? `${receipt.provider} (system provider)` : "System provider"} />
       </dl>

@@ -31,7 +31,7 @@ export function appointmentReminderText(opts: {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const clinic = opts.branchName ? `Afya Point Medical Centre ${opts.branchName}` : "Afya Point Medical Centre";
+  const clinic = opts.branchName ? `Mibuyuni Afyapoint Clinic ${opts.branchName}` : "Mibuyuni Afyapoint Clinic";
   return [
     `Hello ${opts.patientName},`,
     "",

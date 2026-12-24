@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { cn } from "./ui";
 
-/** Afya Point Medical Centre badge (public/images/afyapoint-logo.png).
+/** Mibuyuni Afyapoint Clinic emblem (public/images/mibuyuni-logo.png), on a
+ *  white tile so it also stands out on the dark sidebar.
  *  Decorative: every place it appears already shows the clinic name. */
 export function BrandLogo({
   className,
@@ -14,7 +15,7 @@ export function BrandLogo({
 
   return (
     <Image
-      src="/images/afyapoint-logo.png"
+      src="/images/mibuyuni-logo.png"
       alt=""
       aria-hidden="true"
       width={376}

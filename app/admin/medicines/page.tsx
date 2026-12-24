@@ -186,7 +186,7 @@ export default function MedicinesPage() {
       ].join(",");
     });
     const csvContent = [headers.join(","), ...rows].join("\n");
-    downloadCsv(`careflow-pharmacy-catalog-${new Date().toISOString().split("T")[0]}.csv`, csvContent);
+    downloadCsv(`mibuyuni-pharmacy-catalog-${new Date().toISOString().split("T")[0]}.csv`, csvContent);
   };
 
   return (
@@ -1253,7 +1253,7 @@ function ImportGoodsModal({
       "Salbutamol,100mcg,inhaler,350.00,550.00,30",
       "Hydrocortisone,1%,cream,80.00,150.00,40",
     ];
-    downloadCsv("careflow-goods-import-template.csv", [headers, ...sampleRows].join("\n"));
+    downloadCsv("mibuyuni-goods-import-template.csv", [headers, ...sampleRows].join("\n"));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

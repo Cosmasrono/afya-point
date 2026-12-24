@@ -138,7 +138,7 @@ export async function POST(req: Request) {
     const push = await stkPush({
       phone,
       amount,
-      accountReference: body.accountReference ?? "Afya Point",
+      accountReference: body.accountReference ?? "Afyapoint",
       description: items.length > 0 ? "Pharmacy" : "Clinic fees",
     });
     if (!push.ok || !push.checkoutRequestId) {

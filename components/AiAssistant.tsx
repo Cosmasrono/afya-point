@@ -338,7 +338,7 @@ export function AiAssistant() {
             <SparklesIcon className="size-4 shrink-0 text-teal-300" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-tight">
-                Afya Point Assistant
+                Afyapoint Assistant
               </p>
               <p className="truncate text-[11px] text-teal-300/80">
                 {busy ? "Thinking…" : "Answers from live clinic data"}

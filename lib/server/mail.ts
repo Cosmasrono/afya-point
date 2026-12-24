@@ -26,18 +26,18 @@ export async function sendPasswordResetEmail(opts: {
   name: string;
   link: string;
 }): Promise<void> {
-  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic"}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;
 
   await transporter().sendMail({
     from,
     to: opts.to,
-    subject: "Reset your Afya Point Medical Centre password",
+    subject: "Reset your Mibuyuni Afyapoint Clinic password",
     text: [
       `Hi ${opts.name},`,
       "",
-      "Someone (hopefully you) asked to reset your Afya Point Medical Centre password.",
+      "Someone (hopefully you) asked to reset your Mibuyuni Afyapoint Clinic password.",
       "Open the link below to choose a new one. It expires in 30 minutes",
       "and can only be used once.",
       "",
@@ -47,10 +47,10 @@ export async function sendPasswordResetEmail(opts: {
     ].join("\n"),
     html: `
       <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:480px;margin:0 auto;padding:24px">
-        <h2 style="color:#134e4a;margin:0 0 12px">Reset your Afya Point Medical Centre password</h2>
+        <h2 style="color:#134e4a;margin:0 0 12px">Reset your Mibuyuni Afyapoint Clinic password</h2>
         <p style="color:#3f3f46;line-height:1.6">Hi ${opts.name},</p>
         <p style="color:#3f3f46;line-height:1.6">
-          Someone (hopefully you) asked to reset your Afya Point Medical Centre password.
+          Someone (hopefully you) asked to reset your Mibuyuni Afyapoint Clinic password.
           Click the button below to choose a new one. The link expires in
           <strong>30 minutes</strong> and can only be used once.
         </p>
@@ -74,7 +74,7 @@ export async function sendPasswordResetEmail(opts: {
 /** An approved superadmin asked to sign up: the link where they choose their
  *  name and password. */
 export async function sendSuperAdminSignupEmail(opts: { to: string; link: string }): Promise<void> {
-  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic"}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;
   await transporter().sendMail({
@@ -122,7 +122,7 @@ export async function sendDeveloperConfirmEmail(opts: {
   name: string;
   link: string;
 }): Promise<void> {
-  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic"}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;
 
@@ -170,18 +170,18 @@ export async function sendAccountSetupEmail(opts: {
   name: string;
   link: string;
 }): Promise<void> {
-  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic"}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;
 
   await transporter().sendMail({
     from,
     to: opts.to,
-    subject: "Set up your Afya Point Medical Centre account password",
+    subject: "Set up your Mibuyuni Afyapoint Clinic account password",
     text: [
       `Hi ${opts.name},`,
       "",
-      "An account has been created for you on Afya Point Medical Centre.",
+      "An account has been created for you on Mibuyuni Afyapoint Clinic.",
       "Open the link below to choose your password.",
       "The link expires in 30 minutes and can only be used once.",
       "",
@@ -191,10 +191,10 @@ export async function sendAccountSetupEmail(opts: {
     ].join("\n"),
     html: `
       <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:480px;margin:0 auto;padding:24px">
-        <h2 style="color:#134e4a;margin:0 0 12px">Set up your Afya Point Medical Centre password</h2>
+        <h2 style="color:#134e4a;margin:0 0 12px">Set up your Mibuyuni Afyapoint Clinic password</h2>
         <p style="color:#3f3f46;line-height:1.6">Hi ${opts.name},</p>
         <p style="color:#3f3f46;line-height:1.6">
-          An account has been created for you on Afya Point Medical Centre. Click the button below
+          An account has been created for you on Mibuyuni Afyapoint Clinic. Click the button below
           to choose your password. The link expires in <strong>30 minutes</strong>
           and can only be used once.
         </p>
@@ -222,18 +222,18 @@ export async function sendCredentialsEmail(opts: {
   password: string;
   setupLink: string;
 }): Promise<void> {
-  const from = `"${process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre"}" <${
+  const from = `"${process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic"}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;
 
   await transporter().sendMail({
     from,
     to: opts.to,
-    subject: "Your Afya Point Medical Centre account — choose your password",
+    subject: "Your Mibuyuni Afyapoint Clinic account — choose your password",
     text: [
       `Hi ${opts.name},`,
       "",
-      "An account has been created for you on Afya Point Medical Centre.",
+      "An account has been created for you on Mibuyuni Afyapoint Clinic.",
       "Open the link below to choose a password you'll remember:",
       "",
       opts.setupLink,
@@ -250,7 +250,7 @@ export async function sendCredentialsEmail(opts: {
     ].join("\n"),
     html: `
       <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:480px;margin:0 auto;padding:24px">
-        <h2 style="color:#134e4a;margin:0 0 12px">Welcome to Afya Point Medical Centre</h2>
+        <h2 style="color:#134e4a;margin:0 0 12px">Welcome to Mibuyuni Afyapoint Clinic</h2>
         <p style="color:#3f3f46;line-height:1.6">Hi ${opts.name},</p>
         <p style="color:#3f3f46;line-height:1.6">
           An account has been created for you. Click below to choose a password
@@ -318,7 +318,7 @@ export async function sendAppointmentEmail(opts: {
   branchAddress?: string;
   branchPhone?: string;
 }): Promise<void> {
-  const clinic = process.env.MAIL_FROM_NAME ?? "Afya Point Medical Centre";
+  const clinic = process.env.MAIL_FROM_NAME ?? "Mibuyuni Afyapoint Clinic";
   const from = `"${clinic}" <${
     process.env.MAIL_FROM_ADDRESS ?? process.env.MAIL_USERNAME
   }>`;

@@ -55,7 +55,7 @@ export function ReceiptCard({
         <div className="flex items-start justify-between">
           <div>
             <p className="hidden text-center text-lg font-bold text-zinc-900 print:block">
-              Afya Point Medical Centre
+              Mibuyuni Afyapoint Clinic
             </p>
             <h2 className="text-sm font-semibold text-teal-900 print:mt-2 print:text-zinc-900">
               {receipt.walkIn ? "Payment received — walk-in sale" : "Payment received — visit closed"}

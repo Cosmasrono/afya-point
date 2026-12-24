@@ -306,7 +306,7 @@ function PosCard({
   const requestStk = () =>
     void request({
       phone,
-      accountReference: mrn || "Afya Point",
+      accountReference: mrn || "Afyapoint",
       // The server re-prices the cart and adds whatever the visit still owes,
       // so the pushed amount always matches what checkout expects.
       visitId: visit.id,
@@ -597,7 +597,7 @@ function PosCard({
               total={total}
               stkEnabled={stkEnabled}
               stkBase={{
-                accountReference: mrn || "Afya Point",
+                accountReference: mrn || "Afyapoint",
                 visitId: visit.id,
                 items: cartLines.map((l) => ({ medicineId: l.med.id, quantity: l.qty })),
               }}

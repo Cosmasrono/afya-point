@@ -104,7 +104,7 @@ export async function stkPush(input: {
       channel_id: channel,
       provider: "m-pesa",
       external_reference: externalReference,
-      customer_name: input.accountReference || "Afya Point Medical Centre",
+      customer_name: input.accountReference || "Mibuyuni Afyapoint Clinic",
       callback_url: mpesaCallbackUrl(),
     }),
     cache: "no-store",

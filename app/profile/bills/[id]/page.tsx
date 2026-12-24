@@ -64,7 +64,7 @@ export default function SubscriptionBillPage() {
     >
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-6 text-sm">
         <DocItem label="Bill date" value={formatDate(bill.createdAt)} />
-        <DocItem label="Billed to" value="Afya Point Medical Centre" />
+        <DocItem label="Billed to" value="Mibuyuni Afyapoint Clinic" />
         <DocItem label="Due date" value={formatDate(bill.dueDate)} />
         <DocItem label="Issued by" value="System provider" />
       </dl>

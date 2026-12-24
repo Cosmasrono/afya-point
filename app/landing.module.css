@@ -266,6 +266,11 @@
   .footerTop > p { order: 3; width: 100%; }
   .footerBottom { flex-direction: column; gap: 6px; padding-bottom: 24px; }
 }
+/* The clinic name takes two lines on phones, leaving room for the menu. */
+@media (max-width: 480px) {
+  .brand { font-size: 1.15rem; line-height: 1.15; letter-spacing: -.5px; }
+  .brandAccent { display: block; }
+}
 @media (max-width: 390px) {
   .container { width: calc(100% - 32px); }
   .hero h1 { font-size: 3.15rem; }

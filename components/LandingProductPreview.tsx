@@ -104,7 +104,7 @@ export function LandingProductPreview() {
       <div className={styles.chrome}>
         <div className={styles.brand}>
           <span className={styles.mark} aria-hidden="true"><Plus size={18} strokeWidth={3} /></span>
-          <span>Afya Point Medical Centre <span className={styles.workspaceWord}>workspace</span></span>
+          <span>Mibuyuni Afyapoint Clinic <span className={styles.workspaceWord}>workspace</span></span>
         </div>
         <span className={styles.sampleBadge}>Sample preview</span>
       </div>

@@ -729,7 +729,7 @@ function PaymentCard({
   const requestStk = () =>
     void request({
       phone,
-      accountReference: mrn || "Afya Point",
+      accountReference: mrn || "Afyapoint",
       // The server prices these charges itself, so the pushed amount always
       // matches what payCharges will settle.
       visitId: visit.id,
@@ -839,7 +839,7 @@ function PaymentCard({
           stkEnabled={stkEnabled}
           defaultPhone={patientPhone}
           stkBase={{
-            accountReference: mrn || "Afya Point",
+            accountReference: mrn || "Afyapoint",
             visitId: visit.id,
             chargeIds: charges.map((c) => c.id),
           }}

@@ -643,7 +643,7 @@ function PaymentModal({
           total={total}
           stkEnabled={stkEnabled}
           defaultPhone={customerPhone}
-          stkBase={{ accountReference: "Afya Point", items, walkIn: prescription ?? {} }}
+          stkBase={{ accountReference: "Afyapoint", items, walkIn: prescription ?? {} }}
           busy={busy}
           onPay={sellSplit}
         />
@@ -732,7 +732,7 @@ function PaymentModal({
           onClick={() =>
             void request({
               phone,
-              accountReference: "Afya Point",
+              accountReference: "Afyapoint",
               items,
               walkIn: prescription ?? {},
             })

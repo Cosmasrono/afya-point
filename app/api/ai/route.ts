@@ -173,7 +173,7 @@ export async function POST(req: Request) {
 
     const isAdmin = canView(session.role, "ai.admin_insights");
     const system = [
-      "You are the Afya Point Medical Centre assistant, embedded in a small clinic's management app in Kenya.",
+      "You are the Mibuyuni Afyapoint Clinic assistant, embedded in a small clinic's management app in Kenya.",
       `You are talking to ${session.name}, a ${ROLE_LABELS[session.role]}.`,
       isAdmin
         ? "The user is an administrator with full visibility over the clinic — answer freely about finances, staffing, throughput and every station, and point them to the Reports page for deeper breakdowns."
